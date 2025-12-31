@@ -7,7 +7,8 @@ var express = require('express')
   , routes  = require('./routes')
   , emailer = require('./routes/emailer')
   , path    = require('path')
-  , location_results = require('./routes/location_results');
+  , location_results = require('./routes/location_results')
+  , connectionManager = require('./routes/connection_manager');
 
 var app = express();
 
@@ -89,6 +90,40 @@ app.get('/success', routes.success);
 app.get('/failure', routes.failure);
 app.post('/email', emailer.email);
 app.get('/location_results', location_results.fetchLocations);
+
+// Connection Management Endpoints
+app.post('/api/connections/refresh', function(req, res) {
+  console.log('[API] Refreshing repository connections...');
+  connectionManager.refresh(function(err, db) {
+    if (err) {
+      console.error('[API] Refresh failed:', err.message);
+      return res.json(500, {
+        success: false,
+        message: 'Failed to refresh connections: ' + err.message,
+        status: connectionManager.getStatus()
+      });
+    }
+    console.log('[API] Connections refreshed successfully');
+    res.json({
+      success: true,
+      message: 'Repository connections refreshed successfully',
+      status: connectionManager.getStatus()
+    });
+  });
+});
+
+app.get('/api/connections/health', function(req, res) {
+  connectionManager.healthCheck(function(err, health) {
+    if (err) {
+      return res.json(500, { error: err.message });
+    }
+    res.json(health);
+  });
+});
+
+app.get('/api/connections/status', function(req, res) {
+  res.json(connectionManager.getStatus());
+});
 
 app.listen(app.get('port'), function() {
   console.log("Express server listening on port %d in %s mode", app.get('port'), app.settings.env);

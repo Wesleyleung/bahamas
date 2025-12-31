@@ -1,21 +1,20 @@
-var mongo = require('mongodb');
-
+var connectionManager = require('./connection_manager');
 
 exports.fetchLocations = function(req, res) {
-    var mongoUri = process.env.MONGOLAB_URI || 
-  		process.env.MONGOHQ_URL || 
-  		'localhost/dormLocationDB';
+    connectionManager.connect(function(err, db) {
+        if (err) {
+            console.error('[fetchLocations] Connection error:', err.message);
+            return res.send(500, { error: 'Database connection failed' });
+        }
 
-  	console.log(process.env.MONGOLAB_URI);
+        db.collection('locations').find().sort({name: 1}).toArray(function(err, result) {
+            if (err) {
+                console.error('[fetchLocations] Query error:', err.message);
+                return res.send(500, { error: 'Failed to fetch locations' });
+            }
 
-  	console.log("got mongoURI" + mongoUri);
-  	if(mongoUri) {
-	  	mongo.Db.connect(mongoUri, function (err, db) {
-			db.collection('locations').find().sort({name:1}).toArray(function(err, result) {
-				if (err) throw err;
-				console.log(result);
-				res.send(result);
-			});
-		});
-	}
+            console.log('[fetchLocations] Retrieved ' + (result ? result.length : 0) + ' locations');
+            res.send(result);
+        });
+    });
 };
