@@ -7,7 +7,8 @@ var express = require('express')
   , routes  = require('./routes')
   , emailer = require('./routes/emailer')
   , path    = require('path')
-  , location_results = require('./routes/location_results');
+  , location_results = require('./routes/location_results')
+  , thoughts = require('./routes/thoughts');
 
 var app = express();
 
@@ -89,6 +90,14 @@ app.get('/success', routes.success);
 app.get('/failure', routes.failure);
 app.post('/email', emailer.email);
 app.get('/location_results', location_results.fetchLocations);
+
+// Mindweave — thought organizer
+app.get('/thoughts',               thoughts.page);
+app.get('/api/thoughts',           thoughts.list);
+app.post('/api/thoughts',          thoughts.create);
+app.del('/api/thoughts/:id',       thoughts.remove);
+app.post('/api/thoughts/connect',  thoughts.connect);
+app.post('/api/thoughts/inspire',  thoughts.inspire);
 
 app.listen(app.get('port'), function() {
   console.log("Express server listening on port %d in %s mode", app.get('port'), app.settings.env);

@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mindweave</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #080812;
+      --surface:     #0f0f1c;
+      --card:        #16162a;
+      --card-hover:  #1c1c33;
+      --border:      rgba(255,255,255,0.07);
+      --border-hi:   rgba(255,255,255,0.13);
+      --text:        #ddddf5;
+      --text-dim:    #6868a0;
+      --text-faint:  #35355a;
+      --accent:      #9d8eff;
+      --accent-dim:  rgba(157,142,255,0.12);
+      --teal:        #5ee8d2;
+      --teal-dim:    rgba(94,232,210,0.10);
+      --amber:       #f8c15a;
+      --amber-dim:   rgba(248,193,90,0.10);
+      --red:         #f77;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ────────────────────────────────── */
+
+    header {
+      flex-shrink: 0;
+      padding: 0 28px;
+      height: 52px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      color: var(--accent);
+      user-select: none;
+    }
+
+    .logo span { opacity: 0.45; font-weight: 400; }
+
+    .pill {
+      font-size: 11px;
+      color: var(--text-dim);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2px 10px;
+      border-radius: 20px;
+    }
+
+    /* ── Layout ────────────────────────────────── */
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      overflow: hidden;
+    }
+
+    /* ── Left: capture + list ──────────────────── */
+
+    .left {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .capture {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .capture textarea {
+      display: block;
+      width: 100%;
+      min-height: 90px;
+      max-height: 200px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.6;
+      padding: 12px 14px;
+      resize: none;
+      outline: none;
+      overflow-y: auto;
+      transition: border-color 0.18s;
+    }
+
+    .capture textarea:focus { border-color: var(--accent); }
+    .capture textarea::placeholder { color: var(--text-faint); }
+
+    .capture-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .hint { font-size: 11px; color: var(--text-faint); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.18s;
+    }
+
+    .btn-primary:hover  { opacity: 0.82; }
+    .btn-primary:active { opacity: 0.68; }
+    .btn-primary:disabled { opacity: 0.35; cursor: default; }
+
+    /* ── Thought list ──────────────────────────── */
+
+    .list-header {
+      padding: 12px 20px 8px;
+      font-size: 11px;
+      color: var(--text-faint);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      flex-shrink: 0;
+    }
+
+    .thoughts-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 12px 16px;
+    }
+
+    .thoughts-list::-webkit-scrollbar { width: 3px; }
+    .thoughts-list::-webkit-scrollbar-track { background: transparent; }
+    .thoughts-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .thought-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-bottom: 7px;
+      animation: slideDown 0.18s ease;
+      transition: border-color 0.18s, background 0.18s;
+    }
+
+    .thought-card:hover {
+      background: var(--card-hover);
+      border-color: var(--border-hi);
+    }
+
+    .thought-card.lit {
+      border-color: rgba(157,142,255,0.45);
+      background: var(--accent-dim);
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .thought-body {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .thought-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 9px;
+    }
+
+    .thought-time { font-size: 11px; color: var(--text-faint); }
+
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--text-faint);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      opacity: 0;
+      line-height: 1;
+      transition: opacity 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .thought-card:hover .del-btn { opacity: 1; }
+    .del-btn:hover { color: var(--red); background: rgba(255,119,119,0.1); }
+
+    /* ── Empty states ──────────────────────────── */
+
+    .empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 40px 20px;
+      color: var(--text-faint);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .empty-icon { font-size: 28px; opacity: 0.4; margin-bottom: 4px; }
+
+    /* ── Right: insights ───────────────────────── */
+
+    .right {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .insights-bar {
+      flex-shrink: 0;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .insights-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-faint);
+      margin-right: auto;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      border-radius: 7px;
+      padding: 6px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.18s, color 0.18s;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover   { border-color: var(--accent); color: var(--accent); }
+    .btn-ghost:disabled { opacity: 0.35; cursor: default; }
+
+    .btn-ghost.teal:hover   { border-color: var(--teal); color: var(--teal); }
+    .btn-ghost.amber:hover  { border-color: var(--amber); color: var(--amber); }
+
+    .insights-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .insights-scroll::-webkit-scrollbar { width: 3px; }
+    .insights-scroll::-webkit-scrollbar-track { background: transparent; }
+    .insights-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* ── Welcome / empty insight state ────────── */
+
+    .welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      gap: 16px;
+      color: var(--text-dim);
+      text-align: center;
+      padding: 40px;
+    }
+
+    .welcome-glyph {
+      font-size: 52px;
+      opacity: 0.18;
+      line-height: 1;
+    }
+
+    .welcome h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+
+    .welcome p {
+      font-size: 13px;
+      color: var(--text-faint);
+      max-width: 280px;
+      line-height: 1.6;
+    }
+
+    /* ── Section blocks ────────────────────────── */
+
+    .section { margin-bottom: 28px; }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sec-title {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+    }
+
+    .sec-line { flex: 1; height: 1px; background: var(--border); }
+
+    /* ── Connection card ───────────────────────── */
+
+    .conn-card {
+      border: 1px solid rgba(94,232,210,0.18);
+      background: var(--teal-dim);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      animation: popIn 0.22s ease;
+    }
+
+    .conn-snippets {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .snippet {
+      flex: 1;
+      background: rgba(0,0,0,0.25);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .conn-arrow { color: var(--teal); font-size: 15px; flex-shrink: 0; }
+
+    .conn-body {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .conn-insight {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--teal);
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    /* ── Spark card ────────────────────────────── */
+
+    .spark-card {
+      border: 1px solid rgba(248,193,90,0.18);
+      background: var(--amber-dim);
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 11px;
+      animation: popIn 0.22s ease;
+    }
+
+    .spark-icon { color: var(--amber); font-size: 14px; flex-shrink: 0; margin-top: 2px; }
+    .spark-body { font-size: 13px; line-height: 1.6; color: var(--text); }
+
+    /* ── Loading ───────────────────────────────── */
+
+    .loading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-dim);
+      font-size: 13px;
+      padding: 20px 0;
+    }
+
+    .spinner {
+      width: 15px; height: 15px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    /* ── Error banner ──────────────────────────── */
+
+    .error-bar {
+      background: rgba(255,119,119,0.1);
+      border: 1px solid rgba(255,119,119,0.25);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: var(--red);
+      margin-bottom: 12px;
+    }
+
+    @keyframes spin   { to { transform: rotate(360deg); } }
+    @keyframes popIn  { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── Mobile ────────────────────────────────── */
+
+    @media (max-width: 700px) {
+      main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+      .left { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="logo">mind<span>weave</span></span>
+  <span class="pill" id="count-pill">0 thoughts</span>
+</header>
+
+<main>
+
+  <!-- ── Left panel ── -->
+  <section class="left">
+
+    <div class="capture">
+      <textarea
+        id="input"
+        placeholder="What's on your mind? (⌘↵ to capture)"
+        rows="4"
+      ></textarea>
+      <div class="capture-row">
+        <span class="hint">⌘↵ or Ctrl↵</span>
+        <button class="btn-primary" id="capture-btn">Capture</button>
+      </div>
+    </div>
+
+    <div class="list-header" id="list-header">Your thoughts</div>
+    <div class="thoughts-list" id="thoughts-list"></div>
+
+  </section>
+
+  <!-- ── Right panel ── -->
+  <section class="right">
+
+    <div class="insights-bar">
+      <span class="insights-label">AI Insights</span>
+      <button class="btn-ghost teal"  id="connect-btn">⟷ Find Connections</button>
+      <button class="btn-ghost amber" id="inspire-btn">✦ Inspire Me</button>
+    </div>
+
+    <div class="insights-scroll" id="insights"></div>
+
+  </section>
+
+</main>
+
+<script>
+'use strict';
+
+// ── State ────────────────────────────────────────────────────────────────────
+
+const state = {
+  thoughts: [],
+  connections: null,   // null = never fetched, [] = fetched but empty
+  sparks: null,
+  busy: { connect: false, inspire: false },
+  error: null,
+};
+
+// ── DOM refs ─────────────────────────────────────────────────────────────────
+
+const inputEl      = document.getElementById('input');
+const captureBtn   = document.getElementById('capture-btn');
+const thoughtsList = document.getElementById('thoughts-list');
+const insightsEl   = document.getElementById('insights');
+const countPill    = document.getElementById('count-pill');
+const listHeader   = document.getElementById('list-header');
+const connectBtn   = document.getElementById('connect-btn');
+const inspireBtn   = document.getElementById('inspire-btn');
+
+// ── Utilities ─────────────────────────────────────────────────────────────────
+
+function esc(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function ago(iso) {
+  const s = Math.floor((Date.now() - new Date(iso)) / 1000);
+  if (s <  15) return 'just now';
+  if (s <  60) return `${s}s ago`;
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  return `${Math.floor(s / 86400)}d ago`;
+}
+
+function clip(text, n = 70) {
+  return text.length <= n ? text : text.slice(0, n).trimEnd() + '…';
+}
+
+// ── API layer ─────────────────────────────────────────────────────────────────
+
+async function apiFetch(path, opts = {}) {
+  const res = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts,
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error);
+  return data;
+}
+
+const api = {
+  list:        ()      => apiFetch('/api/thoughts'),
+  create:      content => apiFetch('/api/thoughts', { method: 'POST', body: JSON.stringify({ content }) }),
+  remove:      id      => apiFetch(`/api/thoughts/${id}`, { method: 'DELETE' }),
+  connect:     ()      => apiFetch('/api/thoughts/connect', { method: 'POST' }),
+  inspire:     ()      => apiFetch('/api/thoughts/inspire', { method: 'POST' }),
+};
+
+// ── Render ────────────────────────────────────────────────────────────────────
+
+function render() {
+  renderHeader();
+  renderList();
+  renderInsights();
+}
+
+function renderHeader() {
+  const n = state.thoughts.length;
+  countPill.textContent = `${n} thought${n !== 1 ? 's' : ''}`;
+  listHeader.textContent = n ? `Your thoughts — ${n}` : 'Your thoughts';
+}
+
+function renderList() {
+  if (!state.thoughts.length) {
+    thoughtsList.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">◇</div>
+        <div>Your thoughts will appear here.</div>
+      </div>`;
+    return;
+  }
+
+  thoughtsList.innerHTML = state.thoughts.map((t, i) => `
+    <div class="thought-card" data-id="${esc(t.id)}" data-i="${i}">
+      <div class="thought-body">${esc(t.content)}</div>
+      <div class="thought-footer">
+        <span class="thought-time">${ago(t.createdAt)}</span>
+        <button class="del-btn" data-id="${esc(t.id)}" title="Delete">✕</button>
+      </div>
+    </div>`
+  ).join('');
+}
+
+function renderInsights() {
+  const { connections, sparks, busy, error } = state;
+  const anyBusy = busy.connect || busy.inspire;
+
+  // Welcome state
+  if (!connections && !sparks && !anyBusy && !error) {
+    insightsEl.innerHTML = `
+      <div class="welcome">
+        <div class="welcome-glyph">◈</div>
+        <h2>Connect your ideas</h2>
+        <p>Capture a handful of thoughts, then ask the AI to find hidden connections or spark new ones.</p>
+      </div>`;
+    return;
+  }
+
+  let html = '';
+
+  if (error) {
+    html += `<div class="error-bar">${esc(error)}</div>`;
+  }
+
+  if (anyBusy) {
+    html += `<div class="loading"><div class="spinner"></div>Thinking…</div>`;
+  }
+
+  if (connections && connections.length > 0) {
+    html += `
+      <div class="section">
+        <div class="sec-head">
+          <span class="sec-title" style="color:var(--teal)">Connections</span>
+          <div class="sec-line"></div>
+        </div>
+        ${connections.map(c => renderConn(c)).join('')}
+      </div>`;
+  } else if (connections && connections.length === 0 && !busy.connect) {
+    html += `
+      <div class="section">
+        <div class="sec-head">
+          <span class="sec-title" style="color:var(--teal)">Connections</span>
+          <div class="sec-line"></div>
+        </div>
+        <p style="color:var(--text-faint);font-size:13px">No strong connections found yet — add more thoughts and try again.</p>
+      </div>`;
+  }
+
+  if (sparks && sparks.length > 0) {
+    html += `
+      <div class="section">
+        <div class="sec-head">
+          <span class="sec-title" style="color:var(--amber)">Sparks</span>
+          <div class="sec-line"></div>
+        </div>
+        ${sparks.map(s => `
+          <div class="spark-card">
+            <span class="spark-icon">✦</span>
+            <span class="spark-body">${esc(s)}</span>
+          </div>`).join('')}
+      </div>`;
+  } else if (sparks && sparks.length === 0 && !busy.inspire) {
+    html += `
+      <div class="section">
+        <div class="sec-head">
+          <span class="sec-title" style="color:var(--amber)">Sparks</span>
+          <div class="sec-line"></div>
+        </div>
+        <p style="color:var(--text-faint);font-size:13px">Nothing sparked this time — add more thoughts and try again.</p>
+      </div>`;
+  }
+
+  insightsEl.innerHTML = html;
+}
+
+function renderConn(c) {
+  const top30 = state.thoughts.slice(0, 30);
+  const ids = Array.isArray(c.thought_ids) ? c.thought_ids : [];
+  const t1 = top30[ids[0] - 1];
+  const t2 = top30[ids[1] - 1];
+
+  return `
+    <div class="conn-card">
+      ${t1 && t2 ? `
+        <div class="conn-snippets">
+          <span class="snippet" title="${esc(t1.content)}">${esc(clip(t1.content))}</span>
+          <span class="conn-arrow">↔</span>
+          <span class="snippet" title="${esc(t2.content)}">${esc(clip(t2.content))}</span>
+        </div>` : ''}
+      <div class="conn-body">${esc(c.connection || '')}</div>
+      ${c.insight ? `<div class="conn-insight">${esc(c.insight)}</div>` : ''}
+    </div>`;
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+
+async function capture() {
+  const content = inputEl.value.trim();
+  if (!content) return;
+
+  captureBtn.disabled = true;
+  try {
+    const thought = await api.create(content);
+    state.thoughts.unshift(thought);
+    inputEl.value = '';
+    inputEl.style.height = '';
+    render();
+  } catch (e) {
+    alert('Could not save thought: ' + e.message);
+  } finally {
+    captureBtn.disabled = false;
+    inputEl.focus();
+  }
+}
+
+async function deletethought(id) {
+  if (!confirm('Delete this thought?')) return;
+  try {
+    await api.remove(id);
+    state.thoughts = state.thoughts.filter(t => t.id !== id);
+    // stale insights no longer valid if thought count changes meaningfully
+    if (state.connections !== null || state.sparks !== null) {
+      state.connections = null;
+      state.sparks = null;
+    }
+    render();
+  } catch (e) {
+    alert('Could not delete: ' + e.message);
+  }
+}
+
+async function findConnections() {
+  if (state.thoughts.length < 2) {
+    alert('Add at least 2 thoughts first!');
+    return;
+  }
+  state.busy.connect = true;
+  state.error = null;
+  render();
+  try {
+    const { connections } = await api.connect();
+    state.connections = connections || [];
+  } catch (e) {
+    state.error = 'Connection error: ' + e.message;
+    state.connections = [];
+  } finally {
+    state.busy.connect = false;
+    render();
+  }
+}
+
+async function inspire() {
+  if (!state.thoughts.length) {
+    alert('Add some thoughts first!');
+    return;
+  }
+  state.busy.inspire = true;
+  state.error = null;
+  render();
+  try {
+    const { sparks } = await api.inspire();
+    state.sparks = sparks || [];
+  } catch (e) {
+    state.error = 'Inspiration error: ' + e.message;
+    state.sparks = [];
+  } finally {
+    state.busy.inspire = false;
+    render();
+  }
+}
+
+// ── Event listeners ───────────────────────────────────────────────────────────
+
+captureBtn.addEventListener('click', capture);
+
+inputEl.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    e.preventDefault();
+    capture();
+  }
+});
+
+inputEl.addEventListener('input', function () {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+});
+
+thoughtsList.addEventListener('click', e => {
+  const btn = e.target.closest('.del-btn');
+  if (btn) deletethought(btn.dataset.id);
+});
+
+connectBtn.addEventListener('click', findConnections);
+inspireBtn.addEventListener('click', inspire);
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+
+(async () => {
+  try {
+    state.thoughts = await api.list();
+  } catch (e) {
+    thoughtsList.innerHTML = `
+      <div class="empty" style="color:var(--red)">
+        <div class="empty-icon">⚠</div>
+        <div>Could not reach server.</div>
+      </div>`;
+    return;
+  }
+  render();
+  inputEl.focus();
+})();
+</script>
+</body>
+</html>
