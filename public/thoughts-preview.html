@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mindweave — Preview</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #080812;
+      --surface:     #0f0f1c;
+      --card:        #16162a;
+      --card-hover:  #1c1c33;
+      --border:      rgba(255,255,255,0.07);
+      --border-hi:   rgba(255,255,255,0.13);
+      --text:        #ddddf5;
+      --text-dim:    #6868a0;
+      --text-faint:  #35355a;
+      --accent:      #9d8eff;
+      --accent-dim:  rgba(157,142,255,0.12);
+      --teal:        #5ee8d2;
+      --teal-dim:    rgba(94,232,210,0.10);
+      --amber:       #f8c15a;
+      --amber-dim:   rgba(248,193,90,0.10);
+      --red:         #f77;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Preview banner ─────────────────────────── */
+    .preview-banner {
+      background: rgba(157,142,255,0.12);
+      border-bottom: 1px solid rgba(157,142,255,0.25);
+      padding: 7px 20px;
+      font-size: 12px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preview-banner strong { font-weight: 600; }
+    .preview-banner span   { color: var(--text-dim); }
+
+    /* ── Header ─────────────────────────────────── */
+    header {
+      flex-shrink: 0;
+      padding: 0 28px;
+      height: 52px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo { font-size: 17px; font-weight: 700; letter-spacing: -0.4px; color: var(--accent); user-select: none; }
+    .logo span { opacity: 0.45; font-weight: 400; }
+
+    .pill {
+      font-size: 11px; color: var(--text-dim);
+      background: var(--card); border: 1px solid var(--border);
+      padding: 2px 10px; border-radius: 20px;
+    }
+
+    /* ── Layout ─────────────────────────────────── */
+    main { flex: 1; display: grid; grid-template-columns: 380px 1fr; overflow: hidden; }
+
+    /* ── Left ───────────────────────────────────── */
+    .left { display: flex; flex-direction: column; border-right: 1px solid var(--border); overflow: hidden; }
+
+    .capture { padding: 20px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+
+    .capture textarea {
+      display: block; width: 100%; min-height: 90px;
+      background: var(--card); border: 1px solid var(--accent);
+      border-radius: 10px; color: var(--text); font-family: inherit;
+      font-size: 13.5px; line-height: 1.6; padding: 12px 14px;
+      resize: none; outline: none;
+    }
+
+    .capture textarea::placeholder { color: var(--text-faint); }
+
+    .capture-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+    .hint { font-size: 11px; color: var(--text-faint); }
+
+    .btn-primary {
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 7px; padding: 7px 18px; font-size: 13px;
+      font-weight: 500; cursor: pointer; font-family: inherit;
+    }
+
+    .list-header { padding: 12px 20px 8px; font-size: 11px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.07em; flex-shrink: 0; }
+
+    .thoughts-list { flex: 1; overflow-y: auto; padding: 0 12px 16px; }
+    .thoughts-list::-webkit-scrollbar { width: 3px; }
+    .thoughts-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .thought-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 9px; padding: 12px 14px; margin-bottom: 7px;
+      transition: border-color 0.18s, background 0.18s;
+    }
+
+    .thought-card:hover { background: var(--card-hover); border-color: var(--border-hi); }
+
+    .thought-body {
+      font-size: 13px; line-height: 1.55; color: var(--text);
+      display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical;
+      overflow: hidden; word-break: break-word;
+    }
+
+    .thought-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 9px; }
+    .thought-time { font-size: 11px; color: var(--text-faint); }
+
+    .del-btn {
+      background: none; border: none; color: var(--text-faint);
+      cursor: pointer; font-size: 13px; padding: 1px 5px;
+      border-radius: 4px; opacity: 0; line-height: 1;
+    }
+
+    .thought-card:hover .del-btn { opacity: 1; }
+    .del-btn:hover { color: var(--red); background: rgba(255,119,119,0.1); }
+
+    /* ── Right ──────────────────────────────────── */
+    .right { display: flex; flex-direction: column; overflow: hidden; }
+
+    .insights-bar {
+      flex-shrink: 0; padding: 14px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .insights-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-faint); margin-right: auto; }
+
+    .btn-ghost {
+      background: transparent; border: 1px solid var(--border); color: var(--text-dim);
+      border-radius: 7px; padding: 6px 14px; font-size: 12.5px; font-weight: 500;
+      cursor: pointer; font-family: inherit; white-space: nowrap;
+    }
+
+    .btn-ghost.teal:hover  { border-color: var(--teal); color: var(--teal); }
+    .btn-ghost.amber:hover { border-color: var(--amber); color: var(--amber); }
+
+    .insights-scroll { flex: 1; overflow-y: auto; padding: 24px; }
+    .insights-scroll::-webkit-scrollbar { width: 3px; }
+    .insights-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* ── Section ────────────────────────────────── */
+    .section { margin-bottom: 28px; }
+
+    .sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .sec-title { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; white-space: nowrap; }
+    .sec-line   { flex: 1; height: 1px; background: var(--border); }
+
+    /* ── Connection card ────────────────────────── */
+    .conn-card {
+      border: 1px solid rgba(94,232,210,0.18); background: var(--teal-dim);
+      border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+      animation: popIn 0.22s ease;
+    }
+
+    .conn-snippets { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+
+    .snippet {
+      flex: 1; background: rgba(0,0,0,0.25); border-radius: 6px;
+      padding: 5px 9px; font-size: 11.5px; color: var(--text-dim);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+    }
+
+    .conn-arrow { color: var(--teal); font-size: 15px; flex-shrink: 0; }
+    .conn-body  { font-size: 13px; line-height: 1.6; color: var(--text); }
+    .conn-insight { margin-top: 8px; font-size: 12px; color: var(--teal); font-style: italic; line-height: 1.5; }
+
+    /* ── Spark card ─────────────────────────────── */
+    .spark-card {
+      border: 1px solid rgba(248,193,90,0.18); background: var(--amber-dim);
+      border-radius: 10px; padding: 13px 15px; margin-bottom: 10px;
+      display: flex; gap: 11px; animation: popIn 0.22s ease;
+    }
+
+    .spark-icon { color: var(--amber); font-size: 14px; flex-shrink: 0; margin-top: 2px; }
+    .spark-body { font-size: 13px; line-height: 1.6; color: var(--text); }
+
+    @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── Tab strip (demo state switcher) ────────── */
+    .demo-tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .demo-tab {
+      padding: 10px 16px;
+      font-size: 12px;
+      color: var(--text-faint);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: color 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+
+    .demo-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .demo-tab:hover:not(.active) { color: var(--text-dim); }
+
+    .demo-view { display: none; }
+    .demo-view.active { display: block; }
+
+    @media (max-width: 700px) {
+      main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+      .left { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Preview notice -->
+<div class="preview-banner">
+  <strong>Sandbox Preview</strong>
+  <span>— Static demo with mock data. The live app connects to the Express backend at <code>/thoughts</code>.</span>
+</div>
+
+<header>
+  <span class="logo">mind<span>weave</span></span>
+  <span class="pill">6 thoughts</span>
+</header>
+
+<main>
+
+  <!-- ── Left panel (static) ── -->
+  <section class="left">
+    <div class="capture">
+      <textarea placeholder="What's on your mind? (⌘↵ to capture)" rows="4"></textarea>
+      <div class="capture-row">
+        <span class="hint">⌘↵ or Ctrl↵</span>
+        <button class="btn-primary">Capture</button>
+      </div>
+    </div>
+
+    <div class="list-header">Your thoughts — 6</div>
+    <div class="thoughts-list">
+
+      <div class="thought-card">
+        <div class="thought-body">Every tool shapes the thinking of its user. A hammer makes you see nails; a spreadsheet makes you see rows. What does a language model make you see?</div>
+        <div class="thought-footer">
+          <span class="thought-time">just now</span>
+          <button class="del-btn">✕</button>
+        </div>
+      </div>
+
+      <div class="thought-card">
+        <div class="thought-body">The most creative periods in my life have all shared one property: I had unscheduled time and a problem I couldn't stop thinking about.</div>
+        <div class="thought-footer">
+          <span class="thought-time">12m ago</span>
+          <button class="del-btn">✕</button>
+        </div>
+      </div>
+
+      <div class="thought-card">
+        <div class="thought-body">Entropy always increases — but life is a local, temporary reversal of entropy. Intelligence might be a further reversal: negentropy that reflects on itself.</div>
+        <div class="thought-footer">
+          <span class="thought-time">1h ago</span>
+          <button class="del-btn">✕</button>
+        </div>
+      </div>
+
+      <div class="thought-card">
+        <div class="thought-body">Measurement changes what's being measured. In quantum physics this is literal. In economics, sociology, and medicine it's practically literal too.</div>
+        <div class="thought-footer">
+          <span class="thought-time">2h ago</span>
+          <button class="del-btn">✕</button>
+        </div>
+      </div>
+
+      <div class="thought-card">
+        <div class="thought-body">Most "writer's block" is actually "thinker's block" — you haven't thought the thought yet, so there's nothing to write.</div>
+        <div class="thought-footer">
+          <span class="thought-time">3h ago</span>
+          <button class="del-btn">✕</button>
+        </div>
+      </div>
+
+      <div class="thought-card">
+        <div class="thought-body">The map is not the territory, but a sufficiently detailed map starts to reshape the territory. Cities built around transit maps. Economies shaped by GDP.</div>
+        <div class="thought-footer">
+          <span class="thought-time">1d ago</span>
+          <button class="del-btn">✕</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Right panel ── -->
+  <section class="right">
+    <div class="insights-bar">
+      <span class="insights-label">AI Insights</span>
+      <button class="btn-ghost teal"  onclick="showView('connections')">⟷ Find Connections</button>
+      <button class="btn-ghost amber" onclick="showView('sparks')">✦ Inspire Me</button>
+    </div>
+
+    <!-- Tab strip to switch demo states -->
+    <div class="demo-tabs">
+      <div class="demo-tab active" onclick="showView('empty')">Empty state</div>
+      <div class="demo-tab" onclick="showView('connections')">Connections</div>
+      <div class="demo-tab" onclick="showView('sparks')">Sparks</div>
+      <div class="demo-tab" onclick="showView('both')">Both</div>
+    </div>
+
+    <div class="insights-scroll">
+
+      <!-- Empty state -->
+      <div class="demo-view active" id="view-empty" style="height:100%;display:flex;align-items:center;justify-content:center;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:16px;color:var(--text-dim);text-align:center;padding:40px;">
+          <div style="font-size:52px;opacity:0.18;line-height:1;">◈</div>
+          <h2 style="font-size:16px;font-weight:600;color:var(--text-dim);">Connect your ideas</h2>
+          <p style="font-size:13px;color:var(--text-faint);max-width:280px;line-height:1.6;">Capture a handful of thoughts, then ask the AI to find hidden connections or spark new ones.</p>
+        </div>
+      </div>
+
+      <!-- Connections view -->
+      <div class="demo-view" id="view-connections">
+        <div class="section">
+          <div class="sec-head">
+            <span class="sec-title" style="color:var(--teal)">Connections</span>
+            <div class="sec-line"></div>
+          </div>
+
+          <div class="conn-card">
+            <div class="conn-snippets">
+              <span class="snippet" title="Every tool shapes the thinking of its user…">Every tool shapes the thinking of its user…</span>
+              <span class="conn-arrow">↔</span>
+              <span class="snippet" title="The map is not the territory…">The map is not the territory…</span>
+            </div>
+            <div class="conn-body">Both thoughts describe how representations become generative constraints. A tool or map doesn't just describe reality — it gradually prescribes what reality looks like to its user.</div>
+            <div class="conn-insight">This suggests a unified principle: any sufficiently used abstraction starts to colonise the thing it models.</div>
+          </div>
+
+          <div class="conn-card">
+            <div class="conn-snippets">
+              <span class="snippet" title="Measurement changes what's being measured…">Measurement changes what's being measured…</span>
+              <span class="conn-arrow">↔</span>
+              <span class="snippet" title="Entropy always increases — but life is a local reversal…">Entropy always increases — but life…</span>
+            </div>
+            <div class="conn-body">Both identify observer effects at different scales. Quantum measurement collapses superposition; economic measurement reshapes incentives. Life and intelligence are themselves a kind of "measurement" that locally bends entropy's arrow.</div>
+            <div class="conn-insight">The observer is never neutral — at every level of complexity, looking changes what's there.</div>
+          </div>
+
+          <div class="conn-card">
+            <div class="conn-snippets">
+              <span class="snippet" title="Most "writer's block" is actually "thinker's block"…">Most "writer's block" is "thinker's block"…</span>
+              <span class="conn-arrow">↔</span>
+              <span class="snippet" title="The most creative periods share unscheduled time…">The most creative periods share…</span>
+            </div>
+            <div class="conn-body">Unscheduled time is the substrate in which thinking can actually happen — and thinking is the prerequisite for writing. The block is always upstream of where you feel it.</div>
+            <div class="conn-insight">Scheduling creativity is a category error; you can only schedule the conditions that allow it.</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Sparks view -->
+      <div class="demo-view" id="view-sparks">
+        <div class="section">
+          <div class="sec-head">
+            <span class="sec-title" style="color:var(--amber)">Sparks</span>
+            <div class="sec-line"></div>
+          </div>
+
+          <div class="spark-card">
+            <span class="spark-icon">✦</span>
+            <span class="spark-body">If tools shape their users' thinking, what does it mean that you're using a language model to organise your thoughts? Is this note-taking app quietly restructuring what you notice as worth noting?</span>
+          </div>
+
+          <div class="spark-card">
+            <span class="spark-icon">✦</span>
+            <span class="spark-body">You've noticed that measurement reshapes the measured, and that maps reshape territory. Is there a class of problems that are <em>unsolvable</em> precisely because any attempt to measure them destroys the property you're trying to preserve?</span>
+          </div>
+
+          <div class="spark-card">
+            <span class="spark-icon">✦</span>
+            <span class="spark-body">Thinker's block, not writer's block — but what's the upstream of thinking? You mention needing an unsolved problem you can't stop thinking about. What problem are you circling right now that you haven't named yet?</span>
+          </div>
+
+          <div class="spark-card">
+            <span class="spark-icon">✦</span>
+            <span class="spark-body">Life as a local entropy reversal, intelligence as negentropy reflecting on itself — does creativity follow the same pattern? Is a new idea a tiny pocket of order carved out of possibility-space, and does it eventually decay back into cliché?</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Both view -->
+      <div class="demo-view" id="view-both">
+        <div class="section">
+          <div class="sec-head">
+            <span class="sec-title" style="color:var(--teal)">Connections</span>
+            <div class="sec-line"></div>
+          </div>
+
+          <div class="conn-card">
+            <div class="conn-snippets">
+              <span class="snippet">Every tool shapes the thinking of its user…</span>
+              <span class="conn-arrow">↔</span>
+              <span class="snippet">The map is not the territory…</span>
+            </div>
+            <div class="conn-body">Both describe how representations become generative constraints — a tool or map doesn't just describe reality, it gradually prescribes what reality looks like.</div>
+            <div class="conn-insight">Any sufficiently used abstraction starts to colonise the thing it models.</div>
+          </div>
+
+          <div class="conn-card">
+            <div class="conn-snippets">
+              <span class="snippet">Measurement changes what's being measured…</span>
+              <span class="conn-arrow">↔</span>
+              <span class="snippet">Entropy always increases — but life…</span>
+            </div>
+            <div class="conn-body">Observer effects operate at every scale — quantum, economic, biological. Life itself is a measurement that locally bends entropy's arrow.</div>
+            <div class="conn-insight">The observer is never neutral.</div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="sec-head">
+            <span class="sec-title" style="color:var(--amber)">Sparks</span>
+            <div class="sec-line"></div>
+          </div>
+
+          <div class="spark-card">
+            <span class="spark-icon">✦</span>
+            <span class="spark-body">If tools shape their users' thinking, what does it mean that you're using a language model to organise your thoughts right now?</span>
+          </div>
+
+          <div class="spark-card">
+            <span class="spark-icon">✦</span>
+            <span class="spark-body">What problem are you circling right now that you haven't named yet?</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /insights-scroll -->
+  </section>
+
+</main>
+
+<script>
+const tabs  = document.querySelectorAll('.demo-tab');
+const views = document.querySelectorAll('.demo-view');
+
+function showView(name) {
+  tabs.forEach((t, i) => {
+    const viewName = ['empty','connections','sparks','both'][i];
+    t.classList.toggle('active', viewName === name);
+  });
+  views.forEach(v => {
+    v.classList.toggle('active', v.id === 'view-' + name);
+    v.style.display = v.classList.contains('active') ? '' : 'none';
+  });
+}
+
+// init display state
+views.forEach(v => { if (!v.classList.contains('active')) v.style.display = 'none'; });
+</script>
+</body>
+</html>
